@@ -1,7 +1,5 @@
 Software Engineering - CSE4006
 ------
-Programming Assignment4
-------
 Command Pattern
 ------
 ##### professor. 정소희</br>

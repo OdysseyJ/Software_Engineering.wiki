@@ -34,12 +34,87 @@ Singleton Pattern
 ------
 ### [주어진 소스코드의 취약점 분석]
 
+ * 현재 주어진 TicketMaker 클래스는 생성자가 public이기 때문에, 여러개의 티켓 메이커 객체를 만들어낼 수 있다. 이렇게 되면 여러 티켓메이커 객체에서 같은 넘버를 가진 티켓들이 만들어지게 되는데, 이는 우리가 의도한 바와 다르다.
+
+```java
+public class TicketMaker {
+        private int ticket = 1000;
+
+        // TicketMaker(){} 디폴트 생성자가 생략된 상태.
+	
+	public synchronized static int getNextTicketNumber() {
+		return ticket++;
+	}
+}
+```
 
 ------
 ### [취약점 개선 - Singleton Pattern]
- * 단일 쓰레드 작업
 
- * 멀티쓰레딩 작업에서의 보완
+ * 우선 먼저, TicketMaker()생성자를 private으로 변경한다.
+ * 이후, private한 생성자를 내부 메서드에서 불러 사용하기 위해 getNextTicketNumber()메서드를 static으로 선언한다.
+ * 이는 단일 쓰레드 방식에서는 1개의 객체가 보장되지만, 멀티 쓰레드 방식에서는 1개의 객체가 보장되지 않는다
+   * 객체를 만드는 도중에 다른 쓰레드가 접근해 새로운 객체를 만들수 있음.
+```java
+public class TicketMaker {
+        public static TicketMaker ticketmaker = null;
+	private int ticket = 1000;
+	
+	// private으로 만든다.
+	private TicketMaker() {
+	}
+	
+        // 티켓메이커 객체가 없으면 객체를 생성후 ticketnumber를 준다.
+	public static int getNextTicketNumber() {
+		if(ticketmaker == null) {
+			ticketmaker = new TicketMaker();
+		}
+		return ticketmaker.ticket++;
+	}
+}
+```
+
+ * 멀티쓰레딩시 싱글톤 패턴을 유지하는 방법
+
+
+
+**[early loading]**
+```java
+public class TicketMaker {
+        // static한 객체를 컴파일시 만들어버린다.
+        public static TicketMaker ticketmaker = new TicketMaker();
+	private int ticket = 1000;
+	
+	// private으로 만든다.
+	private TicketMaker() {
+	}
+	
+        // 티켓메이커 객체가 없으면 객체를 생성후 ticketnumber를 준다.
+	public static int getNextTicketNumber() {
+		return ticketmaker.ticket++;
+	}
+}
+```
+
+**[lazy loading]**
+```java
+public class TicketMaker {
+	private static TicketMaker ticketmaker = null;
+	private int ticket = 1000;
+	
+	// 쓰레드가 접근하는 순서는 JVM이 운영체제에게 위임해서 운영체제가 결정한다.
+	private TicketMaker() {
+	}
+	
+        // synchronized를 통해 여러 쓰레드의 접근을 막는다.
+	public synchronized static int getNextTicketNumber() {
+		if(ticketmaker == null) {
+			ticketmaker = new TicketMaker();
+		}
+		return ticketmaker.ticket++;
+	}
+}
+```
 
 ------
 ### [전체 소스코드 - early loading] : Static객체를 선언해 컴파일시 객체를 하나만 만드는 기법
@@ -68,7 +143,7 @@ public class TicketMaker {
 	private TicketMaker() {
 	}
 	
-	public synchronized static int getNextTicketNumber() {
+	public static int getNextTicketNumber() {
 		return ticketmaker.ticket++;
 	}
 }
@@ -91,7 +166,7 @@ public class Client {
 ```
 
 ------
-### [전체 소스코드 - lazy loading]
+### [전체 소스코드 - lazy loading] : synchronized를 이용해 런타임시 여러 쓰레드 접근을 방지한다.
 
 **[UserThread.java]** : 
 ```java

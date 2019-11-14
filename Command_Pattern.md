@@ -103,6 +103,14 @@ public class TwoButtonController {
 	
 	void Button2Press() {
 		this.button2.pressed();
+	}	
+
+	void SetButton1Command(Command command) {
+		this.button1.setCommand(command);
+	}
+	
+	void SetButton2Command(Command command) {
+		this.button2.setCommand(command);
 	}
 }
 ```
@@ -208,8 +216,8 @@ public class Client {
 		
 		control.Button1Press();
 		control.Button2Press();
-		button1.setCommand(tvMuteCommand);
-		button2.setCommand(tvPowerCommand);
+		control.SetButton1Command(tvMuteCommand);
+		control.SetButton2Command(tvPowerCommand);
 		control.Button1Press();
 		control.Button2Press();
 	}

@@ -73,7 +73,7 @@ Template Method Pattern
 <img width="577" alt="스크린샷 2019-11-21 오후 9 07 41" src="https://user-images.githubusercontent.com/23691933/69336916-f9004080-0ca2-11ea-9947-56a16d84ebef.png">
 
 
- * 과제에서 주어진 소스코드를 Observer Pattern을 적용한 결과이다. (인터페이스 구현 부분에서 정확하게는 실선이 아닌 점선이 맞음.)
+ * 과제에서 주어진 소스코드를 Template Method Pattern을 적용한 결과이다.
    * Abstract Class : ReportGenerator
    * Concrete Class : SimpleReportGenerator, ComplexReportGenerator
    * Template : templateMethod()
